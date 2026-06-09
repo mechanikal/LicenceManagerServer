@@ -18,7 +18,12 @@ public class ActiveLicenceManager {
     }
 
     public String rentLicence(String user, Integer time, String seatIP){
-        Instant expiration = Instant.now().plusSeconds(time);
+        Instant expiration;
+        if (time == 0){
+            expiration = null;
+        }else {
+            expiration = Instant.now().plusSeconds(time);
+        }
         if (activeLicences.containsKey(user)){
             activeLicences.get(user).add(new Records.LicenceData(seatIP,expiration));
         }else {
@@ -29,7 +34,7 @@ public class ActiveLicenceManager {
         for (ActiveLicenceListener listener : activeLicenceListeners) {
             listener.update(getActiveLicences());
         }
-        return expiration.toString();
+        return expiration == null ? null : expiration.toString();
     }
 
     private void updateActiveLicences(){
