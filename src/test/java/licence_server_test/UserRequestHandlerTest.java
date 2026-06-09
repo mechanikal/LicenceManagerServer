@@ -1,4 +1,4 @@
-package licence_server;
+package licence_server_test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import licence_server.licence.ActiveLicenceManager;
 import licence_server.licence.LicenceInformationReader;
@@ -25,7 +25,7 @@ public class UserRequestHandlerTest {
     @BeforeEach
     void beforeEach() throws IOException{
         ActiveLicenceManager activeLicenceManager = new ActiveLicenceManager();
-        LicenceInformationReader reader = new LicenceInformationReader("src/test/java/licence_server/test_licenses.json");
+        LicenceInformationReader reader = new LicenceInformationReader("src/test/java/resources/test_licenses.json");
         requestHandler = new UserRequestHandler(reader, activeLicenceManager);
     }
     @Test
@@ -75,17 +75,28 @@ public class UserRequestHandlerTest {
         assertEquals("Invalid licence key", failure.Description());
     }
     @Test
-    void noAvailableSeatsTest(){
+    void unlimitedSeatsTest(){
+        Records.UserRequest request = new Records.UserRequest("Admin",keyFor("Admin"));
+
+        for(int i = 0; i < 5; i++) {
+            Records.ServerResponse response = requestHandler.handleRequest(request, "192.168.1.10");
+            assertTrue(response.success());
+            Records.ServerSuccessResponse success = (Records.ServerSuccessResponse) response;
+            assertEquals("Admin", success.LicenceUsername());
+        }
+    }
+    @Test
+    void unlimitedTimeTest(){
         Records.UserRequest request = new Records.UserRequest("Admin",keyFor("Admin"));
 
         Records.ServerResponse response = requestHandler.handleRequest(request,"192.168.1.10");
 
-        assertFalse(response.success());
+        assertTrue(response.success());
 
-        Records.ServerFailureResponse failure = (Records.ServerFailureResponse) response;
+        Records.ServerSuccessResponse success = (Records.ServerSuccessResponse) response;
 
-        assertEquals("Admin", failure.LicenceUsername());
-        assertEquals("no available licence seats", failure.Description());
+        assertEquals("Admin", success.LicenceUsername());
+        assertNull(success.Expired());
     }
     @Test
     void unknownIPTest(){

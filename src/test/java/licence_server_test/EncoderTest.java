@@ -1,4 +1,4 @@
-package licence_server;
+package licence_server_test;
 import licence_server.licence.MD5Encoder;
 import org.junit.jupiter.api.Test;
 

@@ -40,7 +40,7 @@ public class ActiveLicenceManager {
     private void updateActiveLicences(){
         Instant now = Instant.now();
         for (List<Records.LicenceData> licences : activeLicences.values()) {
-            licences.removeIf(licence -> licence.ExpirationDate().isBefore(now));
+            licences.removeIf(licence -> licence.ExpirationDate() != null && licence.ExpirationDate().isBefore(now));
         }
     }
 

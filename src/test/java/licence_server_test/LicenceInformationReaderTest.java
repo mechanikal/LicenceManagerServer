@@ -1,4 +1,4 @@
-package licence_server;
+package licence_server_test;
 import licence_server.licence.LicenceInformationReader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +13,7 @@ public class LicenceInformationReaderTest {
     private LicenceInformationReader reader;
     @BeforeEach
     public void setUp() throws IOException {
-        reader = new LicenceInformationReader("src/test/java/licence_server/test_licenses.json");
+        reader = new LicenceInformationReader("src/test/java/resources/test_licenses.json");
     }
     @Test
     public void getUserTest(){

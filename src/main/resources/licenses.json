@@ -3,7 +3,7 @@
     {
       "LicenceUserName": "Radek",
       "SeatCount": 2,
-      "IPAddresses": ["10.0.0.0/24", "192.168.1.0/24"],
+      "IPAddresses": ["10.0.0.0/24", "192.168.1.0/24","192.168.10.0/24"],
       "ValidationTime": 600
     },
     {

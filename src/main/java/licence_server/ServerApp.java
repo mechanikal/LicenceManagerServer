@@ -217,8 +217,12 @@ public class ServerApp {
             }
             stringBuilder.append(licences.size()).append(" licences for ").append(User).append(":\n");
             for (Records.LicenceData licence : licences) {
-                Long timeRemaining = Duration.between(now, licence.ExpirationDate()).toSeconds();
-                stringBuilder.append("\t").append(licence.ipAddress()).append(" until expiration:").append(timeRemaining).append("\n");
+                if (licence.ExpirationDate() != null) {
+                    Long timeRemaining = Duration.between(now, licence.ExpirationDate()).toSeconds();
+                    stringBuilder.append("\t").append(licence.ipAddress()).append(" until expiration:").append(timeRemaining).append("\n");
+                }else  {
+                    stringBuilder.append("\t").append(licence.ipAddress()).append(" non-expiring\n");
+                }
             }
             result.add(stringBuilder.toString());
         }
@@ -236,7 +240,7 @@ public class ServerApp {
         }
         Instant now = Instant.now();
         for (List<Records.LicenceData> licences : activeLicences.values()) {
-            licences.removeIf(licence -> licence.ExpirationDate().isBefore(now));
+            licences.removeIf(licence -> licence.ExpirationDate() != null && licence.ExpirationDate().isBefore(now));
         }
         List<String> licencesStringList = activeLicencesToString(now);
         if  (licencesStringList == null) {
