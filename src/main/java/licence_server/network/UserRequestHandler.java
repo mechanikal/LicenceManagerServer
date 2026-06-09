@@ -38,7 +38,7 @@ public class UserRequestHandler {
             return new Records.ServerFailureResponse(user,false,"IP address not recognized");
         }
         Integer availableSeats = reader.getAvailableSeats(user);
-        if (availableSeats == null || availableSeats - statusManager.getUserActiveSeats(user) <=0){
+        if (availableSeats == null || (availableSeats - statusManager.getUserActiveSeats(user) <=0) && availableSeats != 0){
             return new Records.ServerFailureResponse(user,false,"no available licence seats");
         }
         String expiration =  statusManager.rentLicence(user, reader.getValidationTime(user),clientIP);

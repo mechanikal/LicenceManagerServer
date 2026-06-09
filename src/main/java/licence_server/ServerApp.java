@@ -3,6 +3,7 @@ package licence_server;
 import common.MulticastData;
 import licence_server.licence.ActiveLicenceListener;
 import common.Records;
+import licence_server.licence.MD5Encoder;
 import licence_server.network.ServerCore;
 
 import javax.swing.*;
@@ -26,6 +27,12 @@ public class ServerApp {
     private final ActiveLicenceListener activeLicenceListener;
     private final BlockingQueue<String> discoveryRequestQueue = new LinkedBlockingQueue<>();
     private final JLabel mlsPortLabel;
+
+    private final JTextField userNameTextArea;
+    private final JTextField keyTextArea;
+
+
+
     private volatile boolean serverRunning = false;
     Timer activelicencesRefreshTimer = new Timer(1000, e -> refreshActiveLicences());
     Thread discoveryRequestPollThread = new Thread(this::discoveryRequestRefresher);
@@ -44,8 +51,16 @@ public class ServerApp {
         mlsPortLabel = new JLabel("TCP port:");
         JLabel discoveryLabel = new JLabel("discovery requests:");
         JLabel activeLicencesLabel = new JLabel("active licences:");
+        JLabel generateKeyLabel = new JLabel("generate key:",SwingConstants.CENTER);
+        JLabel usernameLabel = new JLabel("licence username:");
         JScrollPane activeLicencesScrollPane = new JScrollPane(activeLicencesTextArea);
         JScrollPane discoveryRequestsScrollPane = new JScrollPane(discoveryRequestsTextArea);
+        userNameTextArea = new JTextField();
+        JButton generateKeyButton = new JButton("Generate key");
+        generateKeyButton.addActionListener(_ -> {showLicenceKey();});
+        keyTextArea = new JTextField();
+        keyTextArea.setEditable(false);
+        keyTextArea.setHorizontalAlignment(JTextField.CENTER);
 
         gridConstraints.gridx = 0;
         gridConstraints.gridy = 0;
@@ -86,6 +101,38 @@ public class ServerApp {
         gridConstraints.gridwidth = 2;
         gridConstraints.weighty = 0;
         panel.add(closeServerButton, gridConstraints);
+
+        gridConstraints.gridx = 0;
+        gridConstraints.gridy = 4;
+        gridConstraints.gridwidth = 2;
+        gridConstraints.weighty = 0;
+        gridConstraints.fill = GridBagConstraints.BOTH;
+        panel.add(generateKeyLabel, gridConstraints);
+
+        gridConstraints.gridx = 0;
+        gridConstraints.gridy = 5;
+        gridConstraints.gridwidth = 1;
+        gridConstraints.weighty = 0;
+        panel.add(usernameLabel, gridConstraints);
+
+        gridConstraints.gridx = 0;
+        gridConstraints.gridy = 6;
+        gridConstraints.gridwidth = 1;
+        gridConstraints.weighty = 0;
+        panel.add(userNameTextArea, gridConstraints);
+
+        gridConstraints.gridx = 1;
+        gridConstraints.gridy = 6;
+        gridConstraints.gridwidth = 1;
+        gridConstraints.weighty = 0;
+        panel.add(generateKeyButton, gridConstraints);
+
+        gridConstraints.gridx = 0;
+        gridConstraints.gridy = 7;
+        gridConstraints.gridwidth = 2;
+        gridConstraints.weighty = 0;
+        panel.add(keyTextArea, gridConstraints);
+        gridConstraints.fill = GridBagConstraints.BOTH;
 
         frame.add(panel);
 
@@ -213,5 +260,15 @@ public class ServerApp {
                 SwingUtilities.invokeLater(() ->discoveryRequestsTextArea.append("new DISCOVERY request from "+newRequest+"\n"));
             }catch (InterruptedException _){}
         }
+    }
+
+    private void showLicenceKey(){
+        MD5Encoder encoder = new MD5Encoder();
+        byte[] encodedUsername = encoder.encode(userNameTextArea.getText().getBytes());
+        String licenceKey = encoder.bytestoHexString(encodedUsername);
+        String formattedLicenceKey = licenceKey.toUpperCase().replaceAll("(.{8})(?!$)", "$1-");
+        SwingUtilities.invokeLater(() -> {
+            keyTextArea.setText(formattedLicenceKey);
+        });
     }
 }

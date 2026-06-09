@@ -66,7 +66,10 @@ public class ClientApi {
             try{
                 currentLicenceInfo = licenceDataFuture.get();
                 if (currentLicenceInfo.success()){
-                    setupRefresher(Instant.parse(((Records.ServerSuccessResponse)(currentLicenceInfo)).Expired()));
+                    String exp = ((Records.ServerSuccessResponse)(currentLicenceInfo)).Expired();
+                    if (exp != null) {
+                        setupRefresher(Instant.parse(exp));
+                    }
                 }
                 return currentLicenceInfo;
             } catch (ExecutionException e) {
@@ -120,6 +123,10 @@ public class ClientApi {
         }
         if (!currentLicenceInfo.success()){
             return false;
+        }
+        String exp = ((Records.ServerSuccessResponse)(currentLicenceInfo)).Expired();
+        if (exp == null) {
+            return true;
         }
         Instant expiration = Instant.parse(((Records.ServerSuccessResponse)currentLicenceInfo).Expired());
         return expiration.isAfter(now);
