@@ -71,6 +71,7 @@ public class ClientDiscover implements Runnable {
         socket.bind(new InetSocketAddress(MulticastData.multicastPort));
         NetworkInterface networkInterface = NetworkInterface.getByInetAddress(InetAddress.getLocalHost());
         socket.joinGroup(new InetSocketAddress(group, MulticastData.multicastPort),networkInterface);
+        socket.setNetworkInterface(networkInterface);
         socket.setSoTimeout(2000);
     }
 
